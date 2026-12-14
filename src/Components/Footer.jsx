@@ -15,10 +15,10 @@ export default function Footer() {
           <p className="mt-5 text-sm leading-relaxed">
             {SITE.yearsExperience} years of custom furniture and carpentry across Nallasopara, Vasai-Virar and Mumbai — with a lifetime guarantee on workmanship.
           </p>
-          <div className="mt-6 flex gap-3">
+          {/* <div className="mt-6 flex gap-3">
             <a href={SITE.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="grid h-10 w-10 place-items-center rounded-full border border-cream/15 transition hover:border-brass hover:text-brass-light"><Facebook className="h-4 w-4" /></a>
             <a href={SITE.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="grid h-10 w-10 place-items-center rounded-full border border-cream/15 transition hover:border-brass hover:text-brass-light"><Instagram className="h-4 w-4" /></a>
-          </div>
+          </div> */}
         </div>
 
         <nav aria-label="Services">
