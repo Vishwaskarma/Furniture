@@ -1,111 +1,58 @@
-'use client';
-import React from 'react';
-import { Hammer, Phone, Mail, MapPin, Facebook, Instagram, Youtube, ArrowRight } from 'lucide-react';
+import Link from 'next/link';
+import { Hammer, Phone, Mail, MapPin, Facebook, Instagram } from 'lucide-react';
+import { SITE, SERVICES, LOCATIONS } from '@/lib/site';
 
 export default function Footer() {
+  const topAreas = ['mumbai', 'nalla-sopara', 'virar', 'vasai-virar', 'borivali', 'andheri', 'bandra', 'dadar', 'churchgate'];
   return (
-    <footer className="bg-gradient-to-b from-slate-950 via-black to-slate-900 relative overflow-hidden">
-      {/* PREMIUM ANIMATED BACKGROUND - Orange theme */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -left-40 w-80 h-80 bg-orange-500/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-amber-500/15 rounded-full blur-3xl animate-pulse delay-700"></div>
-        <div className="absolute top-1/2 left-1/2 w-72 h-72 bg-orange-600/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
-      </div>
-
-      <div className="relative max-w-7xl mx-auto px-6 py-20">
-        {/* TOP SECTION */}
-        <div className="grid md:grid-cols-5 gap-12 mb-16">
-          {/* BRAND - Enhanced & Updated - Orange theme */}
-          <div className="md:col-span-2 space-y-6">
-            <div className="flex items-center gap-2 -ml-4">
-              <div className="p-3 bg-gradient-to-br from-orange-400 to-orange-500 rounded-2xl shadow-lg">
-                <Hammer className="h-6 w-6 text-black" />
-              </div>
-              <span className="text-2xl font-black text-orange-500 tracking-tight">
-                VishwakarmaCarpenter
-              </span>
-            </div>
-            <p className="text-gray-300 text-sm leading-relaxed font-light">
-              15 saal ton mumbai de 1200+ ghar sajaye ne. Premium quality craftsmanship with <span className="text-orange-400 font-semibold">Lifetime Guarantee</span> on every project.
-            </p>
-            <div className="flex gap-3">
-              {[
-                { icon: Facebook, label: 'Facebook' },
-                { icon: Instagram, label: 'Instagram' },
-                { icon: Youtube, label: 'Youtube' }
-              ].map((social) => (
-                <a
-                  key={social.label}
-                  href="#"
-                  className="p-3 bg-white/5 border border-orange-500/20 rounded-lg hover:bg-orange-500/20 hover:border-orange-400/60 hover:scale-110 transition-all duration-300 group/social"
-                >
-                  <social.icon className="h-4 w-4 text-orange-300 group-hover/social:text-orange-100" />
-                </a>
-              ))}
-            </div>
-          </div>
-
-          {/* SERVICES - Orange theme */}
-          <div>
-            <h3 className="text-white font-black mb-6 text-sm uppercase tracking-widest">Services</h3>
-            <ul className="space-y-3">
-              {['Free 3D Design', 'Site Visit', '50+ Reviews', 'WhatsApp Catalog'].map((item) => (
-                <li key={item}>
-                  <a href="#" className="text-gray-400 hover:text-orange-300 transition-colors text-sm flex items-center gap-2 group">
-                    <ArrowRight className="h-3 w-3 opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all duration-300" />
-                    {item}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* CONTACT INFO - Orange theme */}
-          <div>
-            <h3 className="text-white font-black mb-6 text-sm uppercase tracking-widest">Contact</h3>
-            <div className="space-y-4">
-              <div className="flex items-start gap-3 group cursor-pointer">
-                <Phone className="h-4 w-4 text-orange-400 mt-1 group-hover:scale-125 transition-transform" />
-                <div className="flex flex-col text-sm">
-                  <span className="text-gray-300 hover:text-orange-300 transition-colors">+91 8983481025</span>
-                  <span className="text-gray-400 text-xs">or</span>
-                  <span className="text-gray-300 hover:text-orange-300 transition-colors">+91 8169541472</span>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 group cursor-pointer">
-                <Mail className="h-4 w-4 text-orange-400 mt-1 group-hover:scale-125 transition-transform" />
-                <span className="text-gray-300 hover:text-orange-300 transition-colors text-sm">dineshkvish662@gmail.com</span>
-              </div>
-              <div className="flex items-start gap-3 group cursor-pointer">
-                <MapPin className="h-4 w-4 text-orange-400 mt-1 group-hover:scale-125 transition-transform" />
-                <span className="text-gray-300 hover:text-orange-300 transition-colors text-sm">Vasai, Mumbai</span>
-              </div>
-            </div>
-          </div>
-
-          {/* CTA CARD - Orange theme */}
-          <div className="relative group">
-            <div className="absolute inset-0 bg-gradient-to-r from-orange-500 to-orange-500 rounded-3xl blur-2xl opacity-0 group-hover:opacity-30 transition-all duration-500"></div>
-            <div className="relative bg-gradient-to-br from-slate-900 to-slate-800 border border-orange-500/30 group-hover:border-orange-400/60 rounded-3xl p-6 transition-all duration-300">
-              <div className="absolute top-2 right-2 w-2 h-2 bg-orange-400 rounded-full animate-pulse"></div>
-              <h3 className="text-white font-black mb-2 text-sm uppercase tracking-widest">Quick Quote</h3>
-              <p className="text-gray-400 text-xs mb-4">Free 3D design in 2 hours</p>
-              <button className="w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-black font-black py-3 rounded-xl shadow-xl hover:shadow-orange-500/40 hover:scale-105 transition-all duration-300 text-xs uppercase tracking-wider">
-                WhatsApp: 8169541472
-              </button>
-            </div>
+    <footer className="bg-bark pb-24 text-cream/80 lg:pb-0">
+      <div className="wrap grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <Link href="/" className="flex items-center gap-3">
+            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brass text-bark"><Hammer className="h-5 w-5" /></span>
+            <span className="font-display text-xl font-semibold text-cream">{SITE.name}</span>
+          </Link>
+          <p className="mt-5 text-sm leading-relaxed">
+            {SITE.yearsExperience} years of custom furniture and carpentry across Nallasopara, Vasai-Virar and Mumbai — with a lifetime guarantee on workmanship.
+          </p>
+          <div className="mt-6 flex gap-3">
+            <a href={SITE.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="grid h-10 w-10 place-items-center rounded-full border border-cream/15 transition hover:border-brass hover:text-brass-light"><Facebook className="h-4 w-4" /></a>
+            <a href={SITE.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="grid h-10 w-10 place-items-center rounded-full border border-cream/15 transition hover:border-brass hover:text-brass-light"><Instagram className="h-4 w-4" /></a>
           </div>
         </div>
 
-        {/* DIVIDER - Orange theme */}
-        <div className="h-px bg-gradient-to-r from-transparent via-orange-500/30 to-transparent mb-8"></div>
+        <nav aria-label="Services">
+          <h3 className="font-sans text-sm font-semibold uppercase tracking-widest text-cream">Services</h3>
+          <ul className="mt-5 space-y-3 text-sm">
+            {SERVICES.map((s) => (
+              <li key={s.slug}><Link href={`/services/${s.slug}`} className="transition hover:text-brass-light">{s.title}</Link></li>
+            ))}
+          </ul>
+        </nav>
 
-        {/* BOTTOM BAR - Orange theme */}
-        <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left">
-          <p className="text-gray-500 text-xs">
-            © 2025 Himanshu Vishwakarma • Made in Mumbai with <span className="text-orange-400 font-bold">Passion</span>
-          </p>
-          <p className="text-gray-600 text-xs">Premium Carpentry | Lifetime Quality Guarantee</p>
+        <nav aria-label="Areas">
+          <h3 className="font-sans text-sm font-semibold uppercase tracking-widest text-cream">Areas</h3>
+          <ul className="mt-5 space-y-3 text-sm">
+            {topAreas.map((slug) => (
+              <li key={slug}><Link href={`/carpenter-in-${slug}`} className="transition hover:text-brass-light">Carpenter in {LOCATIONS[slug].name}</Link></li>
+            ))}
+            <li><Link href="/#areas" className="text-brass-light hover:underline">All areas →</Link></li>
+          </ul>
+        </nav>
+
+        <div>
+          <h3 className="font-sans text-sm font-semibold uppercase tracking-widest text-cream">Contact</h3>
+          <ul className="mt-5 space-y-4 text-sm">
+            <li className="flex gap-3"><Phone className="mt-0.5 h-4 w-4 shrink-0 text-brass" /><span><a href={`tel:${SITE.phone}`} className="block hover:text-brass-light">{SITE.phoneDisplay}</a><a href={`tel:${SITE.phone2}`} className="block hover:text-brass-light">{SITE.phone2Display}</a></span></li>
+            <li className="flex gap-3"><Mail className="mt-0.5 h-4 w-4 shrink-0 text-brass" /><a href={`mailto:${SITE.email}`} className="break-all hover:text-brass-light">{SITE.email}</a></li>
+            <li className="flex gap-3"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brass" /><span>{SITE.address.street}, {SITE.address.locality} – {SITE.address.postalCode}</span></li>
+          </ul>
+        </div>
+      </div>
+      <div className="border-t border-cream/10">
+        <div className="wrap flex flex-col items-center justify-between gap-2 py-6 text-xs text-cream/50 sm:flex-row">
+          <p>© {new Date().getFullYear()} {SITE.name}. All rights reserved.</p>
+          <p>Custom carpentry · Nallasopara · Vasai-Virar · Mumbai</p>
         </div>
       </div>
     </footer>

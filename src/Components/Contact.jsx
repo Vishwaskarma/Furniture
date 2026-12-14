@@ -1,246 +1,114 @@
 'use client';
 import React, { useState } from 'react';
-import { Phone, Mail, MapPin, CheckCircle, Send } from 'lucide-react';
+import { Phone, Mail, MapPin, CheckCircle, Send, Clock } from 'lucide-react';
 import emailjs from '@emailjs/browser';
 import toast from 'react-hot-toast';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
+import { SITE, waLink } from '@/lib/site';
 
-// Yup validation schema (cleaner & more powerful than Zod in many cases)
-const contactSchema = yup.object({
-  name: yup
-    .string()
-    .required('Name is required')
-    .min(2, 'Name must be at least 2 characters')
-    .max(50, 'Name too long')
-    .trim(),
-
-  phone: yup
-    .string()
-    .required('Phone number is required')
-    .matches(/^[6-9]\d{9}$/, 'Enter valid 10-digit Indian mobile number (e.g. 9812345678)')
-    .length(10, 'Phone must be exactly 10 digits'),
-
-  email: yup
-    .string()
-    .email('Enter a valid email address')
-    .optional()
-    .nullable()
-    .transform((value) => (value === '' ? null : value)), // allows empty string
-
-  message: yup
-    .string()
-    .optional()
-    .max(500, 'Message too long (max 500 characters)')
-    .trim(),
+const schema = yup.object({
+  name: yup.string().trim().required('Name is required').min(2, 'Name must be at least 2 characters').max(50),
+  phone: yup.string().required('Phone number is required').matches(/^[6-9]\d{9}$/, 'Enter a valid 10-digit Indian mobile number'),
+  email: yup.string().email('Enter a valid email address').optional().nullable().transform((v) => (v === '' ? null : v)),
+  message: yup.string().trim().optional().max(500, 'Max 500 characters'),
 });
 
 export default function Contact() {
-  const [isSending, setIsSending] = useState(false);
-  const [isSent, setIsSent] = useState(false);
-
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isValid },
-    reset,
-    watch,
-    clearErrors,
-  } = useForm({
-    resolver: yupResolver(contactSchema),
-    mode: 'onChange',
-    defaultValues: {
-      name: '',
-      phone: '',
-      email: '',
-      message: '',
-    },
+  const [sending, setSending] = useState(false);
+  const { register, handleSubmit, reset, getValues, formState: { errors } } = useForm({
+    resolver: yupResolver(schema),
+    defaultValues: { name: '', phone: '', email: '', message: '' },
   });
 
-  const formData = watch();
+  const openWhatsApp = (d) =>
+    window.open(waLink(`Hi ${SITE.name}! I'm ${d.name} (${d.phone}). ${d.message || 'I need a carpenter — please share a free quote.'}`), '_blank');
 
-  // Open WhatsApp with pre-filled message
-  const sendWhatsApp = () => {
-    const text = `Hi Vishwakarma Carpenter!%0A%0AI'm *${formData.name}*%0APhone: ${formData.phone}%0AEmail: ${formData.email || 'Not provided'}%0AProject: ${formData.message || 'Need full home carpentry work'}%0A%0ALooking forward to your quote!`;
-    window.open(`https://wa.me/918169541472?text=${text}`, '_blank');
-  };
-
-  const onSubmit = async (data) => {
-    setIsSending(true);
-    setIsSent(false);
-    clearErrors();
-
+  const onSubmit = async (d) => {
+    setSending(true);
     try {
-      const templateParams = {
-        to_name: 'Vishwakarma Carpenter',
-        name: data.name,
-        phone: data.phone,
-        email: data.email || 'Not provided',
-        message: data.message || 'No message',
-      };
-
       await emailjs.send(
         process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID,
         process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID,
-        templateParams,
+        {
+          to_name: SITE.name,
+          name: d.name, phone: d.phone, email: d.email || 'Not provided', message: d.message || 'No message',
+          user_name: d.name, user_phone: d.phone, user_email: d.email || 'Not provided',
+        },
         process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY
       );
-
-      toast.success('Enquiry Sent! Opening WhatsApp...', {
-        duration: 5000,
-        icon: 'Success',
-        style: {
-          background: '#18181b',
-          color: '#fff',
-          border: '2px solid #fb923c',
-          fontWeight: 'bold',
-        },
-      });
-
-      setIsSent(true);
-      sendWhatsApp();
+      toast.success('Enquiry sent! Opening WhatsApp…');
+      openWhatsApp(d);
       reset();
-
-      setTimeout(() => setIsSent(false), 5000);
     } catch (err) {
       console.error('EmailJS failed:', err);
-      toast.error('Failed to send. Opening WhatsApp directly...', {
-        duration: 5000,
-        style: { background: '#18181b', color: '#fff', border: '2px solid #ef4444' },
-      });
-      sendWhatsApp(); // fallback
+      toast.error('Could not send — opening WhatsApp directly.');
+      openWhatsApp(getValues());
     } finally {
-      setIsSending(false);
+      setSending(false);
     }
   };
 
-  const onError = () => {
-    toast.error('Please fix the errors and try again', {
-      duration: 4000,
-      style: { background: '#18181b', color: '#fff', border: '2px solid #ef4444' },
-    });
-  };
+  const info = [
+    { icon: Phone, label: 'Call us', text: `${SITE.phoneDisplay}  ·  ${SITE.phone2Display}`, href: `tel:${SITE.phone}` },
+    { icon: Mail, label: 'Email', text: SITE.email, href: `mailto:${SITE.email}` },
+    { icon: MapPin, label: 'Workshop', text: `${SITE.address.street}, ${SITE.address.locality} – ${SITE.address.postalCode}` },
+    { icon: Clock, label: 'Hours', text: 'Mon – Sat, 9:00 AM – 7:00 PM' },
+  ];
 
   return (
-    <section id="contact" className="py-24 bg-black relative overflow-hidden">
-      {/* Background Effects */}
-      <div className="absolute inset-0 bg-gradient-to-br from-orange-950/50 via-black to-amber-950/30"></div>
-      <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmYjkyM2MiIGZpbGwtb3BhY2l0eT0iMC4xIj48cGF0aCBkPSJNMzYgMzRoMnYyaC0yem0wLTEwaDJ2MmgtMnptMCAxMGgydjJoLTJ6bTEwIDBoMnYyaC0yem0tMTAgMTBoMnYyaC0yem0xMCAwaDJ2MmgtMnoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-30 animate-pulse"></div>
-      <div className="absolute top-20 left-10 w-72 h-72 bg-orange-500/20 rounded-full blur-3xl animate-pulse"></div>
-      <div className="absolute bottom-20 right-10 w-96 h-96 bg-amber-500/20 rounded-full blur-3xl animate-pulse delay-1000"></div>
+    <section id="contact" className="section grain bg-forest-dark text-cream">
+      <div className="wrap grid gap-14 lg:grid-cols-2">
+        <div>
+          <p className="eyebrow eyebrow-light">Contact</p>
+          <h2 className="mt-4 text-4xl font-semibold leading-tight sm:text-5xl">One call, dream home ready</h2>
+          <p className="mt-5 max-w-md text-lg text-cream/70">Book a free site visit. We measure, suggest designs and give you a clear quote — no obligation.</p>
 
-      <div className="relative max-w-7xl mx-auto px-6">
-        <div className="text-center mb-16">
-          <h2 className="text-5xl md:text-7xl font-black text-white mb-4">
-            One Call,
-            <span className="block bg-gradient-to-r from-orange-400 via-amber-400 to-orange-500 bg-clip-text text-transparent">
-              Dream Home Ready
-            </span>
-          </h2>
+          <ul className="mt-10 space-y-5">
+            {info.map(({ icon: Icon, label, text, href }) => (
+              <li key={label} className="flex items-start gap-4">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brass text-bark"><Icon className="h-5 w-5" /></span>
+                <div>
+                  <p className="text-xs uppercase tracking-widest text-cream/50">{label}</p>
+                  {href ? <a href={href} className="text-lg font-semibold transition hover:text-brass-light">{text}</a> : <p className="text-lg font-semibold">{text}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <ul className="mt-10 space-y-3 text-cream/80">
+            {['Site visit + measurement', 'Quotation in 10 minutes', '3D design preview'].map((t) => (
+              <li key={t} className="flex items-center gap-3"><CheckCircle className="h-5 w-5 text-brass-light" /> {t} — free</li>
+            ))}
+          </ul>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit, onError)} className="grid md:grid-cols-2 gap-12 items-start">
-          {/* Left: Contact Info */}
-          <div className="space-y-8">
-            <div className="space-y-6">
-              {[
-                { icon: Phone, text: '+91 81695 41472' },
-                { icon: Mail, text: 'dineshkvish662@gmail.com' },
-                { icon: MapPin, text: 'Vasai, Mumbai' },
-              ].map((item, i) => {
-                const Icon = item.icon;
-                return (
-                  <div key={i} className="flex items-center gap-4 group">
-                    <div className="p-4 bg-orange-500/10 border border-orange-500/30 rounded-2xl group-hover:bg-orange-500/20 transition-all">
-                      <Icon className="h-7 w-7 text-orange-400" />
-                    </div>
-                    <div>
-                      <p className="text-gray-400 text-sm">Contact</p>
-                      <p className="text-white font-bold text-lg group-hover:text-orange-400 transition">{item.text}</p>
-                    </div>
-                  </div>
-                );
-              })}
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="rounded-[2rem] bg-cream p-8 text-bark shadow-lift sm:p-10">
+          <h3 className="text-2xl font-semibold">Request a free quote</h3>
+          <div className="mt-6 space-y-5">
+            <div>
+              <label htmlFor="c-name" className="sr-only">Your name</label>
+              <input id="c-name" type="text" placeholder="Your name *" autoComplete="name" {...register('name')} className={`field ${errors.name ? 'border-red-500' : ''}`} />
+              {errors.name && <p className="mt-1 pl-2 text-sm text-red-600">{errors.name.message}</p>}
             </div>
-
-            <div className="bg-gradient-to-br from-orange-500/10 to-orange-600/5 backdrop-blur-xl p-8 rounded-3xl border border-orange-500/30">
-              <h3 className="text-2xl font-black text-white mb-4">FREE Services</h3>
-              <ul className="space-y-3 text-gray-300">
-                <li className="flex items-center gap-3"><CheckCircle className="h-5 w-5 text-orange-400" /> Site visit + measurement</li>
-                <li className="flex items-center gap-3"><CheckCircle className="h-5 w-5 text-orange-400" /> Quotation in 10 minutes</li>
-                <li className="flex items-center gap-3"><CheckCircle className="h-5 w-5 text-orange-400" /> 3D design preview</li>
-              </ul>
+            <div>
+              <label htmlFor="c-phone" className="sr-only">Mobile number</label>
+              <input id="c-phone" type="tel" inputMode="numeric" maxLength={10} placeholder="Mobile number * (10 digits)" autoComplete="tel" {...register('phone')} className={`field ${errors.phone ? 'border-red-500' : ''}`} />
+              {errors.phone && <p className="mt-1 pl-2 text-sm text-red-600">{errors.phone.message}</p>}
             </div>
-          </div>
-
-          {/* Right: Form */}
-          <div className="relative group">
-            <div className="bg-gradient-to-br from-gray-900/90 via-black to-gray-900/90 backdrop-blur-2xl p-10 rounded-3xl border border-orange-500/30 shadow-2xl group-hover:border-orange-400/60 transition-all">
-              <div className="space-y-6">
-                <input
-                  type="text"
-                  placeholder="Your Name *"
-                  {...register('name')}
-                  className={`w-full px-6 py-5 rounded-2xl bg-gray-900/50 border text-white placeholder-gray-500 focus:outline-none focus:ring-4 transition-all text-lg ${
-                    errors.name ? 'border-red-500 focus:ring-red-500/20' : 'border-orange-500/30 focus:border-orange-400 focus:ring-orange-500/20'
-                  }`}
-                />
-                {errors.name && <p className="text-red-400 text-sm ml-2 -mt-2">{errors.name.message}</p>}
-
-                <input
-                  type="tel"
-                  placeholder="Phone Number * (10 digits)"
-                  {...register('phone')}
-                  maxLength={10}
-                  className={`w-full px-6 py-5 rounded-2xl bg-gray-900/50 border text-white placeholder-gray-500 focus:outline-none focus:ring-4 transition-all text-lg ${
-                    errors.phone ? 'border-red-500 focus:ring-red-500/20' : 'border-orange-500/30 focus:border-orange-400 focus:ring-orange-500/20'
-                  }`}
-                />
-                {errors.phone && <p className="text-red-400 text-sm ml-2 -mt-2">{errors.phone.message}</p>}
-
-                <input
-                  type="email"
-                  placeholder="Email (optional)"
-                  {...register('email')}
-                  className="w-full px-6 py-5 rounded-2xl bg-gray-900/50 border border-orange-500/30 text-white placeholder-gray-500 focus:outline-none focus:border-orange-400 focus:ring-4 focus:ring-orange-500/20 transition-all text-lg"
-                />
-
-                <textarea
-                  rows={3}
-                  placeholder="Bedroom, Kitchen, Full Home?"
-                  {...register('message')}
-                  className="w-full px-6 py-5 rounded-2xl bg-gray-900/50 border border-orange-500/30 text-white placeholder-gray-500 focus:outline-none focus:border-orange-400 focus:ring-4 focus:ring-orange-500/20 transition-all resize-none text-lg"
-                />
-
-                <button
-                  type="submit"
-                  disabled={isSending || !isValid}
-                  className={`w-full py-6 rounded-2xl font-black text-xl shadow-2xl flex items-center justify-center gap-3 transition-all ${
-                    isValid && !isSending
-                      ? 'bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-white hover:scale-105'
-                      : 'bg-gray-700 text-gray-400 cursor-not-allowed'
-                  } disabled:opacity-70`}
-                >
-                  {isSending ? (
-                    <>Sending...</>
-                  ) : isSent ? (
-                    <>Sent! Check WhatsApp</>
-                  ) : (
-                    <>
-                      <Send className="h-6 w-6" />
-                      SEND ENQUIRY
-                    </>
-                  )}
-                </button>
-
-                {isSent && (
-                  <div className="mt-4 p-4 bg-orange-500/10 border border-orange-500/30 rounded-2xl text-orange-400 text-center font-bold animate-pulse">
-                    WhatsApp opened! Just say "Hi" to get your free 3D design
-                  </div>
-                )}
-              </div>
+            <div>
+              <label htmlFor="c-email" className="sr-only">Email</label>
+              <input id="c-email" type="email" placeholder="Email (optional)" autoComplete="email" {...register('email')} className="field" />
+              {errors.email && <p className="mt-1 pl-2 text-sm text-red-600">{errors.email.message}</p>}
             </div>
+            <div>
+              <label htmlFor="c-msg" className="sr-only">Message</label>
+              <textarea id="c-msg" rows={3} placeholder="Bedroom, kitchen, full home?" {...register('message')} className="field resize-none" />
+            </div>
+            <button type="submit" disabled={sending} className="btn btn-primary w-full py-4 text-base disabled:opacity-60">
+              <Send className="h-5 w-5" /> {sending ? 'Sending…' : 'Send enquiry'}
+            </button>
           </div>
         </form>
       </div>

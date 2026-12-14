@@ -2,68 +2,73 @@
 @tailwind components;
 @tailwind utilities;
 
-/* GOLD-BLACK ROYAL THEME – 100% WORKING */
+/* ===== Walnut & Brass design system ===== */
 @layer base {
   :root {
-    --gold-400: #fbbf24;
-    --gold-500: #f59e0b;
-    --gold-600: #d97706;
-    --gold-glow: 0 0 40px rgba(251, 191, 36, 0.5);
+    --cream: #FBF8F3;
+    --bark: #2A1D14;
+    --forest: #1F3D2F;
+    --brass: #C8963E;
   }
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
   body {
-    @apply bg-black text-white;
+    @apply bg-cream text-bark antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  h1, h2, h3 { @apply font-display tracking-tight; }
+  ::selection { background: #C8963E55; }
+  :focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; border-radius: 6px; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+  .section { @apply py-20 lg:py-28; }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-brass-dark;
+  }
+  .eyebrow::before { content: ''; @apply h-px w-8 bg-brass; }
+  .eyebrow-light { @apply text-brass-light; }
+  .eyebrow-light::before { @apply bg-brass-light; }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold
+           transition-all duration-300 will-change-transform;
+  }
+  .btn-primary { @apply bg-forest text-cream shadow-soft hover:bg-forest-light hover:-translate-y-0.5; }
+  .btn-brass { @apply bg-brass text-bark shadow-soft hover:bg-brass-light hover:-translate-y-0.5; }
+  .btn-ghost { @apply border border-bark/20 text-bark hover:border-forest hover:bg-forest hover:text-cream; }
+  .btn-ghost-light { @apply border border-cream/30 text-cream hover:bg-cream hover:text-forest; }
+  .btn-whatsapp { @apply bg-[#1FA855] text-white shadow-soft hover:bg-[#188f47] hover:-translate-y-0.5; }
+
+  .card {
+    @apply rounded-3xl border border-line bg-white shadow-soft transition-all duration-500
+           hover:-translate-y-1.5 hover:shadow-lift;
+  }
+  .field {
+    @apply w-full rounded-2xl border border-line bg-white px-5 py-4 text-base text-bark
+           placeholder:text-bark/40 transition focus:border-forest focus:outline-none focus:ring-4 focus:ring-forest/10;
   }
 }
 
-@layer utilities {
-  /* Gold Text / BG */
-  .text-gold { color: #fbbf24; }
-  .bg-gold   { background-color: #f59e0b; }
-  .border-gold { border-color: #d97706; }
+/* Subtle wood-grain texture used on dark sections */
+.grain {
+  background-image:
+    repeating-linear-gradient(92deg, rgba(255,255,255,0.025) 0 2px, transparent 2px 9px),
+    radial-gradient(ellipse at 20% 0%, rgba(200,150,62,0.18), transparent 55%);
+}
 
-  /* Ring & Shadow – FIXED! */
-  .ring-gold { 
-    @apply ring-4 ring-[#f59e0b30];
-  }
-  .shadow-gold { 
-    box-shadow: var(--gold-glow); 
-  }
+/* CSS-only entrance animation (works before hydration, good for LCP) */
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .8s cubic-bezier(.2,.7,.2,1) both; }
+.rise-2 { animation-delay: .12s; }
+.rise-3 { animation-delay: .24s; }
+.rise-4 { animation-delay: .36s; }
 
-  /* Hover Shine */
-  .hover-shine {
-    position: relative;
-    overflow: hidden;
-  }
-  .hover-shine::before {
-    content: '';
-    position: absolute;
-    top: 0; left: -100%;
-    width: 100%; height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(251,191,36,0.3), transparent);
-    transition: 0.7s;
-  }
-  .hover-shine:hover::before { left: 100%; }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(31,168,85,.5); } 100% { box-shadow: 0 0 0 16px rgba(31,168,85,0); } }
+.pulse-ring { animation: pulse-ring 2.2s infinite; }
 
-  /* Floating Badge */
-  @keyframes float {
-    0%,100% { transform: translateY(0) rotate(0deg); }
-    50%     { transform: translateY(-12px) rotate(6deg); }
-  }
-  .badge-float { animation: float 4s ease-in-out infinite; }
-
-  /* Gradient Text */
-  .gradient-gold {
-    @apply bg-gradient-to-r from-yellow-400 via-amber-400 to-orange-500 bg-clip-text text-transparent;
-  }
-
-  /* GOLD Scrollbar */
-  ::-webkit-scrollbar { width: 10px; }
-  ::-webkit-scrollbar-track { background: #0f172a; }
-  ::-webkit-scrollbar-thumb {
-    background: linear-gradient(to bottom, #fbbf24, #d97706);
-    border-radius: 5px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(to bottom, #f59e0b, #b45309);
-  }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .rise, .pulse-ring { animation: none; }
+  * { transition-duration: .01ms !important; }
 }
